@@ -1,8 +1,31 @@
+import java.util.Properties
+
 // AGP 9 compiles Kotlin itself (built-in Kotlin), so no kotlin-android plugin here.
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
 }
+
+// Release signing. The key never lives in this repository: its values come
+// from environment variables (the Release workflow) or from a git-ignored
+// keystore.properties at the project root (local builds). Without all four,
+// the release APK is left unsigned and every other build works as before.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.isFile) file.inputStream().use { load(it) }
+}
+
+fun signingValue(env: String, property: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() }
+        ?: keystoreProperties.getProperty(property)?.takeIf { it.isNotBlank() }
+
+val releaseStoreFile = signingValue("HYBRIDGUARD_STORE_FILE", "storeFile")
+val releaseStorePassword = signingValue("HYBRIDGUARD_STORE_PASSWORD", "storePassword")
+val releaseKeyAlias = signingValue("HYBRIDGUARD_KEY_ALIAS", "keyAlias")
+val releaseKeyPassword = signingValue("HYBRIDGUARD_KEY_PASSWORD", "keyPassword")
+val hasReleaseSigning = listOf(
+    releaseStoreFile, releaseStorePassword, releaseKeyAlias, releaseKeyPassword,
+).all { it != null }
 
 android {
     namespace = "com.hybridguard.app"
@@ -18,9 +41,21 @@ android {
         versionName = "0.2.0"
     }
 
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseStoreFile!!)
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 

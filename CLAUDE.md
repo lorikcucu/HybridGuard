@@ -53,6 +53,11 @@ the author's other projects. Read `README.md` first.
 
 - When a car test contradicts the docs, update the doc in the same change.
 - Run `./gradlew test assembleDebug` before committing.
+- **Releases** (README, Releases): bump `versionCode`/`versionName` in a
+  pull request, then publish a release tagged `v<versionName>` on
+  `master`; the Release workflow attaches the signed APK. The release key
+  and its passwords are repository secrets: never create, read, print or
+  commit them; the owner sets them.
 - **Changes reach `master` only through pull requests** (a branch
   protection rule on GitHub, enforced for admins too, blocks direct pushes,
   force-pushes and deleting it, and requires the `build` check to pass on
