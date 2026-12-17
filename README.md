@@ -170,8 +170,13 @@ are kept per check id, so profiles that share ids share the owner's limits.
 
 ## Install on the phone
 
-Build (below), copy `app/build/outputs/apk/debug/app-debug.apk` to the phone
-and open it (allow installing from that source). Then:
+Download `HybridGuard-<version>.apk` from the
+[latest release](https://github.com/lorikcucu/HybridGuard/releases/latest)
+on the phone and open it (allow installing from that source), or build it
+yourself (below) and copy `app/build/outputs/apk/debug/app-debug.apk` to the
+phone. Release APKs from 0.3.0 on are signed with the release key; 0.2.0
+and self-built APKs use a debug key, so switching between them needs an
+uninstall first (which deletes settings and logs). Then:
 
 1. Pair the OBD adapter in the phone's Bluetooth settings (once).
 2. Open HybridGuard: allow **Nearby devices** and **Notifications**.
@@ -217,6 +222,48 @@ Modules: `:core-obd` (pure Kotlin: ELM327 driver, read-only allow-list,
 `ATRV` quick check), `:core-data` (pure Kotlin: profiles, decoding, alarm
 engine, owner's alarm tuning, simulator), `:app` (monitor, service,
 notifications, sessions, charts, battery tab, settings).
+
+## Releases
+
+1. In a pull request, raise `versionCode` and `versionName` in
+   `app/build.gradle.kts`, and merge it.
+2. Publish a release on `master` whose tag is `v` + `versionName`, for
+   example `gh release create v0.3.0 --target master --generate-notes`.
+3. The **Release** workflow tests the app, builds the APK signed with the
+   release key, checks the signature and attaches
+   `HybridGuard-<version>.apk` and its SHA-256 to the release. To run it
+   again for an existing tag: Actions → Release → Run workflow.
+
+The release key and its passwords are never in the repository. They are
+four repository secrets, set once by the owner:
+
+| Secret | Value |
+|---|---|
+| `RELEASE_KEYSTORE_BASE64` | the keystore file, base64-encoded |
+| `RELEASE_STORE_PASSWORD` | the keystore password |
+| `RELEASE_KEY_ALIAS` | the key alias (e.g. `hybridguard`) |
+| `RELEASE_KEY_PASSWORD` | the key password (same as the keystore password for a PKCS12 keystore) |
+
+Create the key once, outside the repository, and **keep a backup with its
+password**: without it no later release can update the installed app.
+
+```powershell
+& "C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe" -genkeypair -v -keystore "$HOME\hybridguard-release.jks" -alias hybridguard -keyalg RSA -keysize 4096 -validity 10000
+```
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\hybridguard-release.jks")) | gh secret set RELEASE_KEYSTORE_BASE64 -R lorikcucu/HybridGuard
+```
+
+`gh secret set NAME -R lorikcucu/HybridGuard` without a value asks for it,
+for the other three secrets.
+
+To sign a release APK locally (`./gradlew assembleRelease`), put a
+`keystore.properties` at the project root (git-ignored) with `storeFile`,
+`storePassword`, `keyAlias` and `keyPassword`, or set the environment
+variables `HYBRIDGUARD_STORE_FILE`, `HYBRIDGUARD_STORE_PASSWORD`,
+`HYBRIDGUARD_KEY_ALIAS` and `HYBRIDGUARD_KEY_PASSWORD`. Without them the
+release APK is left unsigned.
 
 ## Docs
 

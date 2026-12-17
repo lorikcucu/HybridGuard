@@ -15,3 +15,8 @@ captures/
 # deliberately added as a test fixture.
 *.jsonl
 *.jsonl.gz
+
+# Release signing key and its passwords: never commit them.
+keystore.properties
+*.jks
+*.keystore
