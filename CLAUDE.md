@@ -59,5 +59,5 @@ the author's other projects. Read `README.md` first.
   an up-to-date branch with all review conversations resolved). Work on a
   branch from `master`, push every commit to that branch straight away,
   and open a pull request (`gh pr create`). The GitHub repo
-  (`XOWN3RRX/HybridGuard`) is `origin`. If a push is rejected, stop and
+  (`lorikcucu/HybridGuard`) is `origin`. If a push is rejected, stop and
   report it: never force-push.
